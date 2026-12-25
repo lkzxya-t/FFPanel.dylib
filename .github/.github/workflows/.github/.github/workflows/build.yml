@@ -1,0 +1,20 @@
+name: build
+on: workflow_dispatch
+jobs:
+  build:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+      - name: Theos
+        run: |
+          echo "THEOS=$HOME/theos" >> $GITHUB_ENV
+          git clone --recursive https://github.com/theos/theos.git $HOME/theos
+          curl -L https://github.com/theos/sdks/archive/master.zip -o /tmp/s.zip
+          unzip -q /tmp/s.zip -d /tmp/sdks
+          mkdir -p $HOME/theos/sdks && mv /tmp/sdks/sdks-master/* $HOME/theos/sdks/
+      - name: Compilar
+        run: make
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FFPanel
+          path: .theos/obj/
